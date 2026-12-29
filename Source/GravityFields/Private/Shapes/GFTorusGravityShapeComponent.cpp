@@ -173,7 +173,7 @@ FBoxSphereBounds UGFTorusGravityShapeComponent::CalcBounds(const FTransform& Loc
 
 FPrimitiveSceneProxy* UGFTorusGravityShapeComponent::CreateSceneProxy()
 {
-	/** Draws the ring's outline: circles around the axis, and a few cross-sections of the tube. */
+	/** Draws the ring's outline: circles around the axis, a few cross-sections of the tube, and arrows on the sides and edges that pull. */
 	class FGFTorusGravityShapeSceneProxy final : public FPrimitiveSceneProxy
 	{
 	public:
@@ -181,6 +181,8 @@ FPrimitiveSceneProxy* UGFTorusGravityShapeComponent::CreateSceneProxy()
 			: FPrimitiveSceneProxy(InComponent)
 			, bDrawOnlyIfSelected(InComponent->bDrawOnlyIfSelected)
 			, bBothSides(InComponent->bBothSides)
+			, bInnerEdgeGravity(InComponent->bInnerEdgeGravity)
+			, bOuterEdgeGravity(InComponent->bOuterEdgeGravity)
 			, TorusRadius(InComponent->TorusRadius)
 			, RingWidth(InComponent->RingWidth)
 			, TubeRadius(InComponent->TubeRadius)
@@ -253,6 +255,14 @@ FPrimitiveSceneProxy* UGFTorusGravityShapeComponent::CreateSceneProxy()
 				}
 			}
 
+			const double ArrowLength = FMath::Max(OutlineArrowLengthFraction * Radius, 1.0);
+
+			// The inner edge's arrow starts in the hole and ends on the tube. When the tube leaves too little room in the hole, it
+			// ends on the core instead, so it stays visible. It never crosses the axis.
+			const double HoleRadius = InnerRadius - Tube;
+			const double InnerTipRadius = HoleRadius >= 0.5 * ArrowLength ? HoleRadius : InnerRadius;
+			const double InnerArrowLength = FMath::Min(ArrowLength, InnerTipRadius);
+
 			for (int32 ViewIndex = 0; ViewIndex < Views.Num(); ViewIndex++)
 			{
 				if (!(VisibilityMap & (1 << ViewIndex)))
@@ -314,6 +324,34 @@ FPrimitiveSceneProxy* UGFTorusGravityShapeComponent::CreateSceneProxy()
 						}
 					}
 				}
+
+				// An arrow that ends at Tip and comes from the Away side. HeadSide is the axis its head opens along.
+				const auto DrawArrow = [&](const FVector& Tip, const FVector& Away, const FVector& HeadSide, double Length)
+				{
+					const double HeadLength = 0.25 * Length;
+					PDI->DrawLine(Tip + Away * Length, Tip, DrawColor, SDPG_World, LineThickness);
+					PDI->DrawLine(Tip, Tip + (Away + HeadSide * 0.5) * HeadLength, DrawColor, SDPG_World, LineThickness);
+					PDI->DrawLine(Tip, Tip + (Away - HeadSide * 0.5) * HeadLength, DrawColor, SDPG_World, LineThickness);
+				};
+
+				// Arrows pointing at the ring from each side and each edge that pulls, on its forward (X).
+				for (const double Side : { 1.0, -1.0 })
+				{
+					if (Side < 0.0 && !bBothSides)
+					{
+						continue;
+					}
+					DrawArrow(GetPoint(0.0, Radius, Side * Tube), AxisZ * Side, AxisX, ArrowLength);
+				}
+				if (bOuterEdgeGravity)
+				{
+					DrawArrow(GetPoint(0.0, OuterRadius + Tube, 0.0), AxisX, AxisZ, ArrowLength);
+				}
+				if (bInnerEdgeGravity && InnerRadius > UE_KINDA_SMALL_NUMBER)
+				{
+					// A band that reaches the axis has no hole, so it has no inner edge to show.
+					DrawArrow(GetPoint(0.0, InnerTipRadius, 0.0), -AxisX, AxisZ, InnerArrowLength);
+				}
 			}
 		}
 
@@ -336,6 +374,8 @@ FPrimitiveSceneProxy* UGFTorusGravityShapeComponent::CreateSceneProxy()
 	private:
 		const uint32 bDrawOnlyIfSelected : 1;
 		const uint32 bBothSides : 1;
+		const uint32 bInnerEdgeGravity : 1;
+		const uint32 bOuterEdgeGravity : 1;
 		const float TorusRadius;
 		const float RingWidth;
 		const float TubeRadius;

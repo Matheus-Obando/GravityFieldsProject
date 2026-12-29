@@ -137,4 +137,6 @@ private:
 	/** Number of segments of each half circle of a cross-section in the outline. */
 	static constexpr int32 OutlineSectionArcSides = 8;
 
+	/** Length of the arrows that show which sides and edges pull, as a fraction of the torus radius. */
+	static constexpr double OutlineArrowLengthFraction = 0.3;
 };
