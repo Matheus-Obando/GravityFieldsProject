@@ -240,60 +240,60 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Gravity Field|Blending", meta = (ClampMin = "0.0", Units = "cm"))
 	float BlendFadeDistance = 500.f;
 
-	/** Use Debug Color instead of an automatic color for this field's arrows. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (InlineEditConditionToggle))
+	/** Use Debug Color instead of an automatic color for this field's arrows and waves. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|General", meta = (InlineEditConditionToggle))
 	bool bOverrideDebugColor = false;
 
-	/** The color of this field's arrows, in a Gravity Debug Box and with Show Debug Arrows. When unchecked, each field gets its own automatic color. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bOverrideDebugColor"))
+	/** The color of this field's arrows and waves, and of its arrows in a Gravity Debug Box. When unchecked, each field gets its own automatic color. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|General", meta = (EditCondition = "bOverrideDebugColor"))
 	FColor DebugColor = FColor::Cyan;
 
 #if WITH_EDITORONLY_DATA
+	/** Spreads the debug arrows and waves along the field's X axis. Turn an axis off to flatten the drawing into a single layer through the middle, for example a plane instead of a volume. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|General")
+	bool bDebugAlongX = true;
+
+	/** Spreads the debug arrows and waves along the field's Y axis. Turn an axis off to flatten the drawing into a single layer through the middle. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|General")
+	bool bDebugAlongY = true;
+
+	/** Spreads the debug arrows and waves along the field's Z axis. Turn an axis off to flatten the drawing into a single layer through the middle. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|General")
+	bool bDebugAlongZ = true;
+
 	/**
 	 * Draws this field's own gravity as arrows in its color, wherever the field applies, so the arrows also outline its area of
 	 * effect. Other fields, Priority and blending are left out, and the arrows show even while the field is turned off.
 	 * To see the gravity that results from all fields together, use a Gravity Debug Box. Not drawn in packaged games.
 	 */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug")
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Arrows")
 	bool bShowDebugArrows = false;
 
 	/**
 	 * The gap between two arrows, in cm. The field gets as many arrows as fit in its area of effect, so a larger field draws
 	 * more arrows. Past 20000 arrows nothing is drawn (see Debug Arrow Status): raise the gap.
 	 */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugArrows", ClampMin = "1.0", Units = "cm"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Arrows", meta = (EditCondition = "bShowDebugArrows", ClampMin = "1.0", Units = "cm"))
 	float DebugArrowSpacing = 200.f;
 
 	/** The length of each arrow, in cm. 0 means three quarters of Debug Arrow Spacing. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugArrows", ClampMin = "0.0", Units = "cm"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Arrows", meta = (EditCondition = "bShowDebugArrows", ClampMin = "0.0", Units = "cm"))
 	float DebugArrowLength = 0.f;
 
 	/** Makes the debug arrows slide the way this field pulls, fading in and out. Editor viewports animate only with Realtime on. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugArrows"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Arrows", meta = (EditCondition = "bShowDebugArrows"))
 	bool bAnimateDebugArrows = false;
 
 	/** How fast the debug arrows slide, in cm/s. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugArrows && bAnimateDebugArrows", ClampMin = "1.0", Units = "cm/s"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Arrows", meta = (EditCondition = "bShowDebugArrows && bAnimateDebugArrows", ClampMin = "1.0", Units = "cm/s"))
 	float DebugArrowFlowSpeed = 200.f;
 
-	/** Spreads the debug arrows and waves along the field's X axis. Turn an axis off to flatten the drawing into a single layer through the middle, for example a plane instead of a volume. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug")
-	bool bDebugAlongX = true;
-
-	/** Spreads the debug arrows and waves along the field's Y axis. Turn an axis off to flatten the drawing into a single layer through the middle. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug")
-	bool bDebugAlongY = true;
-
-	/** Spreads the debug arrows and waves along the field's Z axis. Turn an axis off to flatten the drawing into a single layer through the middle. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug")
-	bool bDebugAlongZ = true;
-
 	/** Also draws the arrows while playing in the editor. They are calculated when play starts and move with the field. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugArrows"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Arrows", meta = (EditCondition = "bShowDebugArrows"))
 	bool bShowDebugArrowsDuringPlay = false;
 
 	/** How many arrows Show Debug Arrows draws, or why it draws none. */
-	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Gravity Field|Debug")
+	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Gravity Field|Debug|Arrows")
 	FString DebugArrowStatus;
 
 	/**
@@ -301,23 +301,23 @@ protected:
 	 * way gravity pulls, like sound waves. They are drawn on three slices through the field. Other fields are left out.
 	 * In editor viewports they move only with Realtime on. Not drawn in packaged games.
 	 */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug")
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Waves")
 	bool bShowDebugWaves = false;
 
 	/** How many rings are on their way at the same time. More rings show the shape of the field better. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugWaves", ClampMin = "1", ClampMax = "16"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Waves", meta = (EditCondition = "bShowDebugWaves", ClampMin = "1", ClampMax = "16"))
 	int32 DebugWaveCount = 4;
 
 	/** How fast the rings move towards the surface, in cm/s. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugWaves", ClampMin = "1.0", Units = "cm/s"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Waves", meta = (EditCondition = "bShowDebugWaves", ClampMin = "1.0", Units = "cm/s"))
 	float DebugWaveSpeed = 300.f;
 
 	/** How thick the rings are drawn, in screen pixels. Raise it when the rings are hard to see. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugWaves", ClampMin = "0.5", ClampMax = "20.0"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Waves", meta = (EditCondition = "bShowDebugWaves", ClampMin = "0.5", ClampMax = "20.0"))
 	float DebugWaveThickness = 8.f;
 
 	/** Also draws the waves while playing in the editor. They are calculated when play starts and move with the field. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug", meta = (EditCondition = "bShowDebugWaves"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Field|Debug|Waves", meta = (EditCondition = "bShowDebugWaves"))
 	bool bShowDebugWavesDuringPlay = false;
 
 	/** The field's icon in editor viewports, so it is easy to click and select. It exists only in the editor. */

@@ -99,7 +99,21 @@ void AGFGravityDebugBox::RefreshNow()
 	}
 	UGFGravitySubsystem::SortFields(Fields);
 
+	RefreshArrows(GridToWorld, Extent, Fields);
+	RefreshWaves(GridToWorld, Extent, Fields);
+}
+
+void AGFGravityDebugBox::RefreshArrows(const FTransform& GridToWorld, const FVector& Extent, const TArray<TObjectPtr<AGFGravityField>>& Fields)
+{
 	ArrowDrawing->SetArrowFlow(bAnimateArrows, ArrowFlowSpeed);
+
+	if (!bShowArrows)
+	{
+		ArrowDrawing->ClearArrows();
+		ArrowStatus.Reset();
+		SetOutlineColor(FColor::Silver);
+		return;
+	}
 
 	TArray<FGFGravityContribution> Contributions;
 	const int64 GridPointCount = ArrowDrawing->DrawArrowGrid(GridToWorld, FBox(-Extent, Extent), ArrowSpacing, ArrowLength,
@@ -123,12 +137,14 @@ void AGFGravityDebugBox::RefreshNow()
 			return true;
 		}, UGFGravityDebugDrawComponent::MakeGridAxes(bShowAlongX, bShowAlongY, bShowAlongZ));
 
-	RefreshWaves(GridToWorld, Extent, Fields);
-
 	ArrowStatus = UGFGravityDebugDrawComponent::DescribeArrows(GridPointCount, ArrowDrawing->GetArrowCount());
 
 	// A red outline tells why the box went empty.
-	const FColor NewOutlineColor = GridPointCount > UGFGravityDebugDrawComponent::MaxGridPoints ? FColor::Red : FColor::Silver;
+	SetOutlineColor(GridPointCount > UGFGravityDebugDrawComponent::MaxGridPoints ? FColor::Red : FColor::Silver);
+}
+
+void AGFGravityDebugBox::SetOutlineColor(const FColor& NewOutlineColor)
+{
 	if (DebugArea->ShapeColor != NewOutlineColor)
 	{
 		DebugArea->ShapeColor = NewOutlineColor;

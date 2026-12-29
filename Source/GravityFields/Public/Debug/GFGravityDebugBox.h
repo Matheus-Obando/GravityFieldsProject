@@ -51,40 +51,67 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UGFGravityDebugDrawComponent> ArrowDrawing;
 
+	/** Spreads the arrows and waves along the box's X axis. Turn an axis off to flatten the drawing into a single layer through the middle, for example a plane instead of a volume. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|General")
+	bool bShowAlongX = true;
+
+	/** Spreads the arrows and waves along the box's Y axis. Turn an axis off to flatten the drawing into a single layer through the middle. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|General")
+	bool bShowAlongY = true;
+
+	/** Spreads the arrows and waves along the box's Z axis. Turn an axis off to flatten the drawing into a single layer through the middle. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|General")
+	bool bShowAlongZ = true;
+
+	/**
+	 * Calculates the arrows and waves again when a change to a gravity field or to this box is finished: after a drag or a typed value,
+	 * not during it. Turn it off to keep them as they are while you work, and use Refresh when you want them updated.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|General")
+	bool bAutoRefresh = true;
+
+	/** Also draws the arrows and waves while playing in the editor. They are calculated when play starts; see Play Refresh Interval. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|General")
+	bool bShowDuringPlay = false;
+
+	/** While playing, how often the arrows and waves are calculated again, in seconds, to follow moving or switched fields. 0 means only once, when play starts. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|General", meta = (EditCondition = "bShowDuringPlay", ClampMin = "0.0", Units = "s"))
+	float PlayRefreshInterval = 0.f;
+
+	/** Draws the arrows. Turn it off to see only the waves (see Show Waves). */
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Arrows")
+	bool bShowArrows = true;
+
 	/**
 	 * The gap between two arrows, in cm, along each axis of the box. The box gets as many arrows as fit, so a larger box draws
 	 * more arrows. A box thinner than the gap on one axis shows a single slice through its middle.
 	 * Past 20000 arrows nothing is drawn and the box outline turns red: raise the gap or make the box smaller.
 	 */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug", meta = (ClampMin = "1.0", Units = "cm"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Arrows", meta = (EditCondition = "bShowArrows", ClampMin = "1.0", Units = "cm"))
 	float ArrowSpacing = 200.f;
 
 	/** The length of each arrow, in cm. 0 means three quarters of Arrow Spacing. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug", meta = (ClampMin = "0.0", Units = "cm"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Arrows", meta = (EditCondition = "bShowArrows", ClampMin = "0.0", Units = "cm"))
 	float ArrowLength = 0.f;
-
-	/** Spreads the arrows and waves along the box's X axis. Turn an axis off to flatten the drawing into a single layer through the middle, for example a plane instead of a volume. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug")
-	bool bShowAlongX = true;
-
-	/** Spreads the arrows and waves along the box's Y axis. Turn an axis off to flatten the drawing into a single layer through the middle. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug")
-	bool bShowAlongY = true;
-
-	/** Spreads the arrows and waves along the box's Z axis. Turn an axis off to flatten the drawing into a single layer through the middle. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug")
-	bool bShowAlongZ = true;
 
 	/**
 	 * Makes the arrows slide the way gravity pulls, fading in and out, so the combined gravity (blends and priorities
 	 * included) reads as a current. Editor viewports animate only with Realtime on.
 	 */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug")
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Arrows", meta = (EditCondition = "bShowArrows"))
 	bool bAnimateArrows = false;
 
 	/** How fast the arrows slide, in cm/s. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug", meta = (EditCondition = "bAnimateArrows", ClampMin = "1.0", Units = "cm/s"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Arrows", meta = (EditCondition = "bShowArrows && bAnimateArrows", ClampMin = "1.0", Units = "cm/s"))
 	float ArrowFlowSpeed = 200.f;
+
+	/** Also draws gray arrows where no gravity field applies, pointing along the World Settings gravity. Useful to find gaps between fields. */
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Arrows", meta = (EditCondition = "bShowArrows"))
+	bool bShowWorldGravity = false;
+
+	/** How many arrows the box draws, or why it draws none. Empty while Show Arrows is off. */
+	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Gravity Debug|Arrows")
+	FString ArrowStatus;
 
 	/**
 	 * Draws waves on three slices through the box: rings that close in on the surfaces the way the combined gravity pulls.
@@ -92,54 +119,37 @@ protected:
 	 * takes over they step, as gravity does. Nothing is drawn where no field applies. Editor viewports animate only with
 	 * Realtime on.
 	 */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug")
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Waves")
 	bool bShowWaves = false;
 
 	/** How many rings are on their way at the same time. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug", meta = (EditCondition = "bShowWaves", ClampMin = "1", ClampMax = "16"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Waves", meta = (EditCondition = "bShowWaves", ClampMin = "1", ClampMax = "16"))
 	int32 WaveCount = 4;
 
 	/** How fast the rings move towards the surfaces, in cm/s. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug", meta = (EditCondition = "bShowWaves", ClampMin = "1.0", Units = "cm/s"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Waves", meta = (EditCondition = "bShowWaves", ClampMin = "1.0", Units = "cm/s"))
 	float WaveSpeed = 300.f;
 
 	/** How thick the rings are drawn, in screen pixels. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug", meta = (EditCondition = "bShowWaves", ClampMin = "0.5", ClampMax = "20.0"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Waves", meta = (EditCondition = "bShowWaves", ClampMin = "0.5", ClampMax = "20.0"))
 	float WaveThickness = 8.f;
 
 	/** The color of the rings. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug", meta = (EditCondition = "bShowWaves"))
+	UPROPERTY(EditAnywhere, Category = "Gravity Debug|Waves", meta = (EditCondition = "bShowWaves"))
 	FColor WaveColor = FColor::White;
 
-	/**
-	 * Calculates the arrows again when a change to a gravity field or to this box is finished: after a drag or a typed value,
-	 * not during it. Turn it off to keep the arrows as they are while you work, and use Refresh when you want them updated.
-	 */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug")
-	bool bAutoRefresh = true;
-
-	/** Also draws gray arrows where no gravity field applies, pointing along the World Settings gravity. Useful to find gaps between fields. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug")
-	bool bShowWorldGravity = false;
-
-	/** Also draws the arrows while playing in the editor. They are calculated when play starts; see Play Refresh Interval. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug")
-	bool bShowDuringPlay = false;
-
-	/** While playing, how often the arrows are calculated again, in seconds, to follow moving or switched fields. 0 means only once, when play starts. */
-	UPROPERTY(EditAnywhere, Category = "Gravity Debug", meta = (EditCondition = "bShowDuringPlay", ClampMin = "0.0", Units = "s"))
-	float PlayRefreshInterval = 0.f;
-
-	/** How many arrows the box draws, or why it draws none. */
-	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Gravity Debug")
-	FString ArrowStatus;
-
 private:
-	/** Samples gravity on a grid inside the box and hands the arrows to ArrowDrawing. */
+	/** Calculates the arrows and waves again, from the fields that reach the box. */
 	void RefreshNow();
+
+	/** Samples gravity on a grid inside the box and hands the arrows of Show Arrows to ArrowDrawing, or clears them. */
+	void RefreshArrows(const FTransform& GridToWorld, const FVector& Extent, const TArray<TObjectPtr<AGFGravityField>>& Fields);
 
 	/** Draws the waves of Show Waves over the box, from the fields that reach it, or clears them. */
 	void RefreshWaves(const FTransform& GridToWorld, const FVector& Extent, const TArray<TObjectPtr<AGFGravityField>>& Fields);
+
+	/** Changes the color of the box outline, drawing it again only when the color is new. */
+	void SetOutlineColor(const FColor& NewOutlineColor);
 
 	/** The arrow color at a point: the colors of the blended fields, mixed by their weights. */
 	static FColor BlendFieldColors(const TArray<FGFGravityContribution>& Contributions, const FGFGravitySample& Sample);
