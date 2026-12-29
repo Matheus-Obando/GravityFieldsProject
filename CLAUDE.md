@@ -49,7 +49,7 @@ The plugin ships content (`CanContainContent: true`). `Content/` is mounted as `
 - Test-only assets stay in the host project.
 - `.uasset`/`.umap` files are binary: never edit them as text. Move or rename them only in the editor's Content Browser, never through the file system, and run "Fix Up Redirectors" afterwards. No redirectors are committed in the plugin.
 - `Config/FilterPlugin.ini` lists the extra files packaged with the plugin (`README.md` and `Docs/`, and `LICENSE` once it exists).
-- `Docs/` holds the designer guide and the technical documentation (English and Brazilian Portuguese) as PDFs, and the pictures of the README in `Docs/Images/`. The PDFs are generated, so never edit them directly.
+- `Docs/` holds the designer guide and the technical documentation as PDFs, each in English and in Brazilian Portuguese (`_pt-BR`): change both languages together. It also holds the pictures of the README in `Docs/Images/`. The PDFs are generated, so never edit them directly.
 
 ## Architecture
 

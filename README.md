@@ -15,6 +15,7 @@ Gravity comes from **gravity fields**: actors you place in the level. Each field
 
 **Designers:** start with the [Designer Guide (PDF)](Docs/GravityFields_DesignerGuide.pdf). It needs no programming.
 **Programmers:** this page covers installation and use. The [technical documentation (PDF)](Docs/GravityFields_Documentation.pdf) explains how it works inside, with the math.
+**In Brazilian Portuguese:** [Designer Guide (PDF)](Docs/GravityFields_DesignerGuide_pt-BR.pdf) and [technical documentation (PDF)](Docs/GravityFields_Documentation_pt-BR.pdf).
 
 ## Contents
 
