@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "0.1.0",
 	"FriendlyName": "Gravity Fields",
-	"Description": "Vector gravity fields for planet-style movement: sphere, box, directional and spline gravity volumes resolved by priority.",
+	"Description": "Vector gravity fields for planet-style movement: sphere, box, cylinder, disk, torus, spline and directional gravity, blended by distance or resolved by priority where fields overlap.",
 	"Category": "Gameplay",
 	"CreatedBy": "",
 	"CreatedByURL": "",
